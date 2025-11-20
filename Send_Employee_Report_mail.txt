@@ -1,0 +1,33 @@
+Business requires to share the data everyday we are executing the query manually and sending the result over mail. As part of server improvement plan we are doing the automation by creating the job in SSMS and schedule it daily.
+
+CREATE PROCEDURE dbo.SendEmployeeReportTxt
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- Send query results directly as plain text in the email body
+    EXEC msdb.dbo.sp_send_dbmail
+        @profile_name = 'MyMailProfile',          -- Your Database Mail profile
+        @recipients   = 'recipient@example.com',  -- Destination email
+        @subject      = 'Daily Employee Report',  -- Subject line
+        @body         = 'Please find below the employee report in text format.', -- Intro message
+        @body_format  = 'TEXT',
+        @query        = 'SELECT employee no, name , balance , start date , end date  FROM employees', --Select  Query
+        @attach_query_result_as_file = 0,         -- Inline results in body
+        @query_result_separator = ' | ',          -- Column separator
+        @query_result_no_padding = 1;             -- Trim spaces
+END;
+GO
+
+EXEC dbo.SendEmployeeReport;
+
+Output of mail:
+
+Please find below the employee report in text format.
+
+empno | ename
+101   | John Doe
+102   | Jane Smith
+103   | Ravi Kumar
+
+
